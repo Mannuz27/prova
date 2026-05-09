@@ -1,0 +1,21 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: uni
+  password: password
+  host: localhost
+
+development:
+  <<: *default
+  database: talentscout_development
+
+test:
+  <<: *default
+  database: talentscout_test
+
+production:
+  <<: *default
+  database: talentscout_production
+  username: talentscout
+  password: <%= ENV['TALENTSCOUT_DATABASE_PASSWORD'] %>

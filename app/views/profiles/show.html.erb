@@ -1,0 +1,51 @@
+<%= render 'shared/navbar' %>
+
+<div class="profile-page">
+  <div class="dashboard-header">
+    <div class="dashboard-header-inner">
+      <div class="dashboard-welcome">
+        <h1>Il tuo <em>profilo</em></h1>
+        <p>Gestisci le informazioni del tuo account</p>
+      </div>
+      <%= link_to "Modifica profilo", edit_profile_path, class: "btn-primary" %>
+    </div>
+  </div>
+
+  <div class="dashboard-body">
+    <div class="profile-card">
+      <div class="profile-avatar">
+        <%= current_user.name.present? ? current_user.name[0].upcase : current_user.email[0].upcase %>
+      </div>
+      <div class="profile-info">
+        <div class="profile-field">
+          <span class="profile-label">Nome</span>
+          <span class="profile-value"><%= current_user.name.present? ? current_user.name : '—' %></span>
+        </div>
+        <div class="profile-field">
+          <span class="profile-label">Email</span>
+          <span class="profile-value"><%= current_user.email %></span>
+        </div>
+        <div class="profile-field">
+          <span class="profile-label">Account creato il</span>
+          <span class="profile-value"><%= current_user.created_at.strftime('%d/%m/%Y') %></span>
+        </div>
+        <div class="profile-field">
+          <span class="profile-label">Metodo di accesso</span>
+          <span class="profile-value">
+            <% if current_user.provider == 'google_oauth2' %>
+              <span class="badge-google">Google</span>
+            <% else %>
+              <span class="badge-email">Email e password</span>
+            <% end %>
+          </span>
+        </div>
+        <div class="profile-field">
+          <span class="profile-label">Ricerche salvate</span>
+          <span class="profile-value"><%= current_user.saved_searches.count %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%= render 'shared/footer' %>

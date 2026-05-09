@@ -1,0 +1,116 @@
+<%= render 'shared/navbar' %>
+
+<div class="dashboard-page">
+  <div class="dashboard-header">
+    <div class="dashboard-header-inner">
+      <div class="dashboard-welcome">
+        <h1>Bentornato, <em><%= current_user.name.present? ? current_user.name : current_user.email.split('@').first %></em></h1>
+        <p>Gestisci le tue ricerche salvate e lo storico</p>
+      </div>
+      <%= link_to "Nuova ricerca", search_path, class: "btn-primary" %>
+    </div>
+  </div>
+
+  <div class="dashboard-body">
+
+    <%# RICERCHE SALVATE %>
+    <% if @saved_searches.empty? %>
+      <div class="dashboard-empty">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+        <h3>Nessuna ricerca salvata</h3>
+        <p>Fai una ricerca e salvala per ritrovarla qui</p>
+        <%= link_to "Inizia a cercare", search_path, class: "btn-primary" %>
+      </div>
+    <% else %>
+      <div class="saved-searches-header">
+        <h2>Ricerche salvate <span class="count-badge"><%= @saved_searches.count %></span></h2>
+      </div>
+      <div class="saved-searches-grid">
+        <% @saved_searches.each do |saved| %>
+          <div class="saved-card">
+            <div class="saved-card-body">
+              <div class="saved-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              </div>
+              <div class="saved-info">
+                <h3><%= saved.role %></h3>
+                <p>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <%= saved.city %>
+                </p>
+              </div>
+            </div>
+            <div class="saved-card-footer">
+              <span class="saved-date">Salvata il <%= saved.created_at.strftime('%d/%m/%Y') %></span>
+              <div class="saved-actions">
+                <%= link_to "Cerca →", search_path(role: saved.role, city: saved.city), class: "btn-search-saved" %>
+                <%= form_tag saved_search_path(saved), method: :delete do %>
+                  <button type="submit" class="btn-delete-saved" onclick="return confirm('Rimuovere questa ricerca?')">Rimuovi</button>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# STORICO RICERCHE %>
+    <% if @search_histories.any? %>
+      <div class="history-section">
+        <div class="saved-searches-header" style="margin-top: 48px;">
+          <h2>Storico ricerche <span class="count-badge"><%= @search_histories.count %></span></h2>
+        </div>
+        <div class="history-table-wrapper">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Ruolo</th>
+                <th>Città</th>
+                <th>Contratto</th>
+                <th>Stipendio</th>
+                <th>Risultati</th>
+                <th>Data</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @search_histories.each do |h| %>
+                <tr>
+                  <td class="td-role"><%= h.role %></td>
+                  <td><%= h.city %></td>
+                  <td>
+                    <% if h.contract_type.present? %>
+                      <span class="contract-badge"><%= t_contract(h.contract_type) %></span>
+                    <% else %>
+                      <span class="td-muted">—</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <% if h.salary_min.present? || h.salary_max.present? %>
+                      <span class="td-salary">
+                        <%= h.salary_min.present? ? "€#{number_with_delimiter(h.salary_min)}" : '' %>
+                        <%= h.salary_max.present? ? "– €#{number_with_delimiter(h.salary_max)}" : '' %>
+                      </span>
+                    <% else %>
+                      <span class="td-muted">—</span>
+                    <% end %>
+                  </td>
+                  <td><span class="results-count"><%= number_with_delimiter(h.results_count) %></span></td>
+                  <td class="td-muted"><%= h.created_at.strftime('%d/%m/%Y %H:%M') %></td>
+                  <td>
+                    <%= link_to "Cerca →", search_path(role: h.role, city: h.city, salary_min: h.salary_min, salary_max: h.salary_max, contract_type: h.contract_type), class: "btn-search-saved" %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% end %>
+
+  </div>
+</div>
+
+<%= render 'shared/footer' %>

@@ -1,0 +1,67 @@
+<%= render 'shared/navbar' %>
+
+<div class="profile-page">
+  <div class="dashboard-header">
+    <div class="dashboard-header-inner">
+      <div class="dashboard-welcome">
+        <h1>Modifica il tuo <em>profilo</em></h1>
+        <p>Aggiorna le tue informazioni personali</p>
+      </div>
+      <%= link_to "← Torna al profilo", profile_path, class: "btn-outline" %>
+    </div>
+  </div>
+
+  <div class="dashboard-body">
+    <div class="edit-card">
+      <%= render 'devise/shared/error_messages', resource: current_user %>
+
+      <%= form_for current_user, url: profile_path, method: :patch do |f| %>
+
+        <div class="edit-section">
+          <h3>Informazioni personali</h3>
+
+          <div class="form-group">
+            <%= f.label :name, "Nome" %>
+            <%= f.text_field :name, placeholder: "Il tuo nome" %>
+          </div>
+
+          <div class="form-group">
+            <%= f.label :email, "Email" %>
+            <%= f.email_field :email, placeholder: "tua@email.com" %>
+          </div>
+        </div>
+
+        <% if current_user.provider.blank? %>
+          <div class="edit-section">
+            <h3>Cambia password</h3>
+            <p class="edit-section-sub">Lascia vuoto se non vuoi cambiare la password</p>
+
+            <div class="form-group">
+              <%= f.label :password, "Nuova password" %>
+              <%= f.password_field :password, placeholder: "Minimo 8 caratteri" %>
+              <span class="field-hint">Minimo 8 caratteri, almeno una maiuscola, un numero e un carattere speciale</span>
+            </div>
+
+            <div class="form-group">
+              <%= f.label :password_confirmation, "Conferma nuova password" %>
+              <%= f.password_field :password_confirmation, placeholder: "Ripeti la nuova password" %>
+            </div>
+          </div>
+
+          <div class="edit-section">
+            <h3>Conferma modifiche</h3>
+            <div class="form-group">
+              <%= f.label :current_password, "Password attuale" %>
+              <%= f.password_field :current_password, placeholder: "Inserisci la tua password attuale" %>
+              <span class="field-hint">Necessaria per confermare qualsiasi modifica</span>
+            </div>
+          </div>
+        <% end %>
+
+        <%= f.submit "Salva modifiche", class: "btn-submit" %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<%= render 'shared/footer' %>
